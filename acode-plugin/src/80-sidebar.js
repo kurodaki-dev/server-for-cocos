@@ -50,7 +50,7 @@
       const type = Settings.get('buildType');
       this.root.append(
         $('div', { className: 'ccx-side-head' },
-          $('div', { className: 'ccx-side-logo' }, icon('deployed_code')),
+          $('div', { className: 'ccx-side-logo' }, icon('local_fire_department')),
           $('div', {}, $('div', { className: 'ccx-side-title' }, 'Cocos2d-x Studio'), $('div', { className: 'ccx-side-sub' }, `v${VERSION} · Cocos2d-x 4.0`))),
         this.statusBox = $('div'),
         this.projectBox = $('div'),
