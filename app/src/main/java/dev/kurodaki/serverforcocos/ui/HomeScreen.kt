@@ -13,6 +13,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.InstallMobile
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -51,7 +59,7 @@ fun HomeScreen(activity: MainActivity) {
         Text("Build Cocos2d-x C++ games from Acode, entirely on this phone.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        SectionCard("Local server") {
+        SectionCard("Local server", Icons.Filled.Dns) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusDot(running)
                 Text(if (running) "Running on 127.0.0.1:${settings.port}" else "Stopped")
@@ -68,11 +76,11 @@ fun HomeScreen(activity: MainActivity) {
                         ?: activity.packageManager.getLaunchIntentForPackage("com.foxdebug.acode"))
                         ?.let { activity.startActivity(it) }
                         ?: activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.foxdebug.acodefree")))
-                }) { Text("Open Acode") }
+                }) { Icon(Icons.AutoMirrored.Filled.OpenInNew, null); Text(" Open Acode") }
             }
         }
 
-        SectionCard("On-device compiler") {
+        SectionCard("On-device compiler", Icons.Filled.Memory) {
             val kit by Kit.status.collectAsState()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusDot(kit.state == "ready", when (kit.state) { "ready" -> Ok; "installing", "missing" -> Gold; else -> Bad })
@@ -95,16 +103,30 @@ fun HomeScreen(activity: MainActivity) {
             }
         }
 
+        if (last == null) SectionCard("Quick start", Icons.Filled.RocketLaunch) {
+            listOf(
+                Icons.Filled.Extension to "Install the Cocos2d-x Studio plugin in Acode (zip from the same release).",
+                Icons.Filled.CreateNewFolder to "In Acode: command palette > Cocos2d-x: New project.",
+                Icons.Filled.PlayArrow to "Press Build & install APK (Ctrl+Alt+B). The game installs on this phone.",
+            ).forEach { (ic, t) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(ic, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 10.dp))
+                    Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+
         (active ?: last)?.let { job ->
-            SectionCard(if (active != null) "Building now" else "Last build") {
+            SectionCard(if (active != null) "Building now" else "Last build", Icons.Filled.Build) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(stateIcon(job.state), null, tint = stateColor(job.state))
                     Text(job.appName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Pill(job.state.name.lowercase(), stateColor(job.state))
                 }
                 Text(job.stage, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!job.state.finished) LinearProgressIndicator(progress = { job.progress }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (job.apkPath.isNotEmpty()) Button(onClick = { activity.installJob(job.id) }) { Text("Install") }
+                    if (job.apkPath.isNotEmpty()) Button(onClick = { activity.installJob(job.id) }) { Icon(Icons.Filled.InstallMobile, null); Text(" Install") }
                     OutlinedButton(onClick = { activity.requestedJob.value = job.id; activity.requestedTab.value = 1 }) { Text("Details") }
                 }
             }

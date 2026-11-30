@@ -97,7 +97,7 @@ class LocalBuilder(
             } catch (e: CancellationException) {
                 store.update(job) { state = JobState.CANCELLED; stage = "Cancelled"; finishedAt = System.currentTimeMillis() }
             } catch (e: Throwable) {
-                store.log(job, "✖ ${e.message}")
+                store.log(job, "[err] ${e.message}")
                 store.update(job) {
                     if (state != JobState.FAILED) { state = JobState.FAILED; stage = "Failed" }
                     if (error.isEmpty()) error = e.message ?: e.toString()
@@ -159,7 +159,7 @@ class LocalBuilder(
         objDir.listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
 
         val todo = work.filter { it.currentHash(flagsHash) != it.storedHash() || !it.obj.exists() }
-        store.log(job, "${work.size} source files, ${todo.size} to compile (${work.size - todo.size} up to date)")
+        store.log(job, "[info] ${work.size} source files, ${todo.size} to compile (${work.size - todo.size} up to date)")
         stage(job, JobState.COMPILING, 0.05f, if (todo.isEmpty()) "Nothing to compile" else "Compiling ${todo.size} file(s)")
         val parallel = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
         val sem = Semaphore(parallel)
@@ -173,9 +173,9 @@ class LocalBuilder(
                             listOf("-MD", "-MF", u.dep.path, "-c", u.source.path, "-o", u.obj.path), cwd = src)
                         synchronized(this@LocalBuilder) { done++ }
                         store.update(job) { progress = 0.05f + 0.75f * done / todo.size; stage = "Compiling ($done/${todo.size})" }
-                        if (r.code == 0) { u.hash.writeText(u.currentHash(flagsHash)); store.log(job, "✔ ${u.rel} (${r.ms / 100 / 10.0}s)") }
-                        else { u.hash.delete(); u.obj.delete(); store.log(job, "✖ ${u.rel}") }
-                        if (r.output.isNotBlank()) r.output.lineSequence().filter { it.isNotBlank() }.take(80).forEach { store.log(job, "│ $it") }
+                        if (r.code == 0) { u.hash.writeText(u.currentHash(flagsHash)); store.log(job, "[ok] ${u.rel} (${r.ms / 100 / 10.0}s)") }
+                        else { u.hash.delete(); u.obj.delete(); store.log(job, "[err] ${u.rel}") }
+                        if (r.output.isNotBlank()) r.output.lineSequence().filter { it.isNotBlank() }.take(80).forEach { store.log(job, "[out] $it") }
                         u to r
                     }
                 }
@@ -201,12 +201,12 @@ class LocalBuilder(
         results.optJSONObject("link")?.optJSONArray("extra")?.strings()?.forEach { link += sub(it) }
         if (type == "release") link += "-Wl,-s"
         val lr = proc.run(link, cwd = src)
-        if (lr.output.isNotBlank()) lr.output.lineSequence().filter { it.isNotBlank() }.take(120).forEach { store.log(job, "│ $it") }
+        if (lr.output.isNotBlank()) lr.output.lineSequence().filter { it.isNotBlank() }.take(120).forEach { store.log(job, "[out] $it") }
         if (lr.code != 0 || !so.exists()) {
             fail(job, Problems.parse(lr.output, src.path), "Link failed")
             return
         }
-        store.log(job, "✔ libMyGame.so (${so.length() / 1024} KB, ${lr.ms / 1000}s)")
+        store.log(job, "[ok] libMyGame.so (${so.length() / 1024} KB, ${lr.ms / 1000}s)")
 
         // ------------------------------------------------------------------ package + sign
         stage(job, JobState.PACKAGING, 0.9f, "Packaging APK")
@@ -237,7 +237,7 @@ class LocalBuilder(
             apkPath = apk.path; apkSize = apk.length(); state = JobState.SUCCESS; progress = 1f
             stage = "APK ready"; finishedAt = System.currentTimeMillis(); this.problems.clear(); this.problems.addAll(problems)
         }
-        store.log(job, "✔ APK ready (${apk.length() / 1024} KB) in ${(System.currentTimeMillis() - t0) / 1000}s")
+        store.log(job, "[ok] APK ready (${apk.length() / 1024} KB) in ${(System.currentTimeMillis() - t0) / 1000}s")
         Notifications.buildResult(context, job)
     }
 
@@ -246,13 +246,13 @@ class LocalBuilder(
             this.problems.clear(); this.problems.addAll(problems)
             state = JobState.FAILED; stage = "Failed"; error = message; finishedAt = System.currentTimeMillis()
         }
-        store.log(job, "✖ $message")
+        store.log(job, "[err] $message")
         Notifications.buildResult(context, job)
     }
 
     private fun stage(job: BuildJob, s: JobState, p: Float, label: String) {
         store.update(job) { state = s; progress = p; stage = label }
-        store.log(job, label)
+        store.log(job, "[step] $label")
     }
 
     /** Writes changed files only (keeps mtimes => incremental builds), deletes removed ones. */

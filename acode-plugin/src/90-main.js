@@ -29,8 +29,7 @@
     if (!document.getElementById(STYLE_ID)) {
       document.head.append($('style', { id: STYLE_ID, text: CSS }));
     }
-    const base = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-    Sidebar.install(base + 'icon.png');
+    Sidebar.install();
     registerCommands();
     Completions.install();
     Panel.mount();

@@ -26,14 +26,17 @@ import androidx.compose.ui.unit.dp
 import dev.kurodaki.serverforcocos.core.JobState
 
 @Composable
-fun SectionCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SectionCard(title: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Surface1),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+            if (title != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) androidx.compose.material3.Icon(icon, null, tint = Accent, modifier = Modifier.padding(end = 10.dp).size(20.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium)
+            }
             content()
         }
     }
@@ -70,4 +73,35 @@ fun stateColor(s: JobState) = when (s) {
 fun formatDuration(ms: Long): String {
     val s = ms / 1000
     return if (s >= 60) "${s / 60}m ${s % 60}s" else "${s}s"
+}
+
+/** Log line "[12:00:01] [ok] text" rendered with a Material icon per level. */
+@androidx.compose.runtime.Composable
+fun LogLine(raw: String) {
+    val m = Regex("""^(\[[0-9:]+\])\s*\[(step|ok|err|warn|info|out)\]\s?(.*)$""").find(raw)
+    val time = m?.groupValues?.get(1) ?: ""
+    val level = m?.groupValues?.get(2) ?: if (raw.contains("error:")) "err" else "out"
+    val text = m?.groupValues?.get(3) ?: raw
+    val (icon, color) = when (level) {
+        "ok" -> androidx.compose.material.icons.Icons.Filled.CheckCircle to Ok
+        "err" -> androidx.compose.material.icons.Icons.Filled.Error to Bad
+        "warn" -> androidx.compose.material.icons.Icons.Filled.Warning to Gold
+        "step" -> androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward to Accent
+        "info" -> androidx.compose.material.icons.Icons.Filled.Info to Color(0xFF9AA0B8)
+        else -> null to Color(0xFFB8BED6)
+    }
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 1.dp)) {
+        if (time.isNotEmpty()) Text(time.trim('[', ']') + " ", style = Mono, color = Color(0xFF5E6480))
+        if (icon != null) androidx.compose.material3.Icon(icon, null, tint = color, modifier = Modifier.size(14.dp).padding(top = 1.dp))
+        else Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = Mono, color = if (level == "out") Color(0xFFB8BED6) else color)
+    }
+}
+
+fun stateIcon(s: JobState): androidx.compose.ui.graphics.vector.ImageVector = when (s) {
+    JobState.SUCCESS -> androidx.compose.material.icons.Icons.Filled.CheckCircle
+    JobState.FAILED -> androidx.compose.material.icons.Icons.Filled.Error
+    JobState.CANCELLED -> androidx.compose.material.icons.Icons.Filled.Cancel
+    else -> androidx.compose.material.icons.Icons.Filled.Autorenew
 }

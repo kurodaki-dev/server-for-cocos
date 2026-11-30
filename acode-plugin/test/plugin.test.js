@@ -48,7 +48,7 @@ let initFn, settingsObj;
 const editor = {
   completers: [],
   commands: { addCommand(c) { log.commands[c.name] = c; }, removeCommand(n) { delete log.commands[n]; } },
-  gotoLine(l, c) { log.goto = [l, c]; }, focus() {},
+  gotoLine(l, c) { log.goto = [l, c]; }, focus() {}, insert(t) { log.inserted = t; },
 };
 const settingsStore = { value: {}, update() {} };
 w.editorManager = { editor, files: [], activeFile: null, on() {}, off() {}, switchFile() {} };
@@ -73,7 +73,7 @@ w.acode = {
   prompt: async (m) => next(m),
   select: async (t) => next(t),
   loader: () => ({ setMessage() {}, destroy() {} }),
-  fileBrowser: async () => ({ url: 'file:///sdcard/Projects' }),
+  fileBrowser: async (mode) => mode === 'file' ? { url: 'file:///sdcard/Download/hero.png', name: 'hero.png' } : { url: 'file:///sdcard/Projects' },
 };
 
 // ---------------------------------------------------------------- fake server
@@ -101,9 +101,9 @@ w.eval(main);
   assert(settingsObj.list.length >= 6, 'settings list');
   await initFn('https://localhost/plugins/acode.cocos2dx.studio/', pageEl, {});
   assert(w.document.getElementById('cocos2dx-studio-style'), 'css injected');
-  assert(Object.keys(log.commands).length >= 14, 'commands registered: ' + Object.keys(log.commands).length);
+  assert(Object.keys(log.commands).length >= 16, 'commands registered: ' + Object.keys(log.commands).length);
   assert(editor.completers.length === 1, 'completer installed');
-  assert(log.sidebar.textContent.includes('Build & Install APK'), 'sidebar rendered');
+  assert(log.sidebar.textContent.includes('Build & install APK'), 'sidebar rendered');
 
   // completions
   const got = await new Promise((r) => editor.completers[0].getCompletions(editor, session(''), {}, 'createWithSys', (e, l) => r(l)));
@@ -151,6 +151,24 @@ w.eval(main);
   log.commands['cocos2dx:new-class'].exec();
   await new Promise((r) => setTimeout(r, 200));
   assert(files.get(root + '/Classes/entities/Player.h').includes('class Player : public cocos2d::Node'), 'class generated');
+
+  // ---- version bump
+  log.commands['cocos2dx:bump-version'].exec();
+  await new Promise((r) => setTimeout(r, 100));
+  const cfg2 = JSON.parse(files.get(root + '/cocos.json'));
+  assert(cfg2.versionCode === 2 && cfg2.versionName === '1.1', 'version bumped: ' + cfg2.versionName + ' ' + cfg2.versionCode);
+
+  // ---- add asset
+  files.set('file:///sdcard/Download/hero.png', 'PNGDATA');
+  answers.push('images', true);
+  log.commands['cocos2dx:add-asset'].exec();
+  await new Promise((r) => setTimeout(r, 150));
+  assert(files.has(root + '/Resources/images/hero.png'), 'asset copied');
+  assert.strictEqual(log.inserted, 'Sprite::create("images/hero.png")');
+
+  // ---- Material icons, no emoji
+  assert(log.sidebar.querySelectorAll('svg.ccx-mi').length > 12, 'material icons in sidebar');
+  assert(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(main), 'no emoji in plugin');
 
   // ---- docs
   log.commands['cocos2dx:docs'].exec();

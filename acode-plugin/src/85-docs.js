@@ -2,7 +2,7 @@
   const code = (s) => `<pre class="ccx-code"><code>${esc(s.trim())}</code></pre>`;
 
   const DOCS = [
-    { id: 'start', title: 'Getting started', html: `
+    { id: 'start', icon: 'rocket_launch', title: 'Getting started', html: `
       <p><b>Cocos2d-x Studio</b> turns Acode into a complete Cocos2d-x 4.0 IDE. You write C++ on your phone,
       press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>, and your game is compiled, packaged into an APK and installed — on the phone itself,
       offline, without an Android SDK, NDK, PC or Termux.</p>
@@ -14,7 +14,7 @@
       </ol>
       <p class="ccx-note">Phones with a 64-bit ARM CPU (arm64-v8a) are supported — that is virtually every phone sold since 2017.</p>` },
 
-    { id: 'setup', title: 'The build server', html: `
+    { id: 'setup', icon: 'memory', title: 'The build server', html: `
       <p>Acode runs inside a WebView and cannot execute a compiler. <b>Server for Cocos</b> is a small Android app that does
       it for Acode: it listens only on <code>127.0.0.1:8787</code> (nothing is exposed to your network) and contains:</p>
       <ul><li>clang / lld for ARM64 Android</li><li>Cocos2d-x 4.0 prebuilt for arm64-v8a, its headers and the NDK r21e sysroot</li>
@@ -23,7 +23,7 @@
       disable battery optimisation for Server for Cocos.</p>
       <p>The port can be changed in the app and in this plugin's settings — they must match.</p>` },
 
-    { id: 'project', title: 'Project structure', html: `
+    { id: 'project', icon: 'folder_open', title: 'Project structure', html: `
       <p>A folder is a Cocos2d-x project when it contains a <code>cocos.json</code> file. The plugin finds it from the file you are editing
       (walking up the folders) or from the folders opened in Acode.</p>
       ${code(`MyGame/
@@ -38,7 +38,7 @@
       <code>Classes/</code> is an include path, so <code>#include "Player.h"</code> works from anywhere.</p>
       <p>Files in <code>Resources/</code> are loaded by their relative path: <code>Sprite::create("images/hero.png")</code>.</p>` },
 
-    { id: 'cocosjson', title: 'cocos.json reference', html: `
+    { id: 'cocosjson', icon: 'tune', title: 'cocos.json reference', html: `
       ${code(`{
   "name": "My Game",                 // app name under the icon
   "package": "com.mystudio.mygame",  // unique id; never change it after publishing
@@ -50,7 +50,16 @@
 }`)}
       <p>Edit it directly or with <b>Cocos2d-x: Project settings</b>.</p>` },
 
-    { id: 'run', title: 'Run console C++', html: `
+    { id: 'assets', icon: 'add_photo_alternate', title: 'Images, sounds and versions', html: `
+      <p><b>Add image or sound</b> copies a file from your phone into <code>Resources/</code> (optionally into
+      <code>images/</code>, <code>sounds/</code>, <code>fonts/</code> or <code>data/</code>) and can insert the code that loads it.</p>
+      ${code(`auto hero = Sprite::create("images/hero.png");
+AudioEngine::play2d("sounds/jump.mp3");
+auto title = Label::createWithTTF("My Game", "fonts/title.ttf", 48);`)}
+      <p><b>Increase version</b> adds 1 to <code>versionCode</code> and to the last number of <code>versionName</code>
+      (1.0.4 becomes 1.0.5). Android needs a higher <code>versionCode</code> to install an update over the previous one.</p>` },
+
+    { id: 'run', icon: 'bolt', title: 'Run console C++', html: `
       <p><b>Run C++ file</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>) compiles the current <code>.cpp</code> as a console program and
       shows its output in the <b>Output</b> panel. It is perfect for testing algorithms or learning C++.</p>
       <ul><li>Local headers you <code>#include "…"</code> and their matching <code>.cpp</code> files in the same folder are compiled too.</li>
@@ -58,7 +67,7 @@
       <li>The C++ standard (C++11 → C++20) is set in the plugin settings.</li></ul>
       <p>Files that include <code>cocos2d.h</code> are games: the plugin offers to build the APK instead.</p>` },
 
-    { id: 'build', title: 'Build, install & launch', html: `
+    { id: 'build', icon: 'build', title: 'Build, install & launch', html: `
       <p><b>Build &amp; Install APK</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>) saves your open files, sends the project to the server,
       compiles every source, links it with the engine, packages and signs the APK, then opens the Android installer.</p>
       <ul>
@@ -70,11 +79,11 @@
       </ul>
       <p>The first time, Android asks you to allow <b>Server for Cocos</b> to install apps.</p>` },
 
-    { id: 'commands', title: 'Commands & shortcuts', html: `
+    { id: 'commands', icon: 'keyboard', title: 'Commands & shortcuts', html: `
       <table class="ccx-table">${COMMANDS.map((c) => `<tr><td>${esc(c.description.replace('Cocos2d-x: ', ''))}</td><td>${c.key ? `<kbd>${esc(c.key.replace(/-/g, '+'))}</kbd>` : ''}</td></tr>`).join('')}</table>
       <p>All commands are in the Acode command palette (search "Cocos2d-x") and in the Cocos2d-x sidebar.</p>` },
 
-    { id: 'cocos', title: 'Cocos2d-x crash course', html: `
+    { id: 'cocos', icon: 'deployed_code', title: 'Cocos2d-x crash course', html: `
       <h4>Scenes and nodes</h4>
       <p>Everything on screen is a <code>Node</code> in a tree. A <code>Scene</code> is the root; you add children with <code>addChild</code>.</p>
       ${code(`auto size = Director::getInstance()->getVisibleSize();
@@ -125,12 +134,12 @@ keys->onKeyReleased = [](EventKeyboard::KeyCode code, Event*) {
 _eventDispatcher->addEventListenerWithSceneGraphPriority(keys, this);`)}
       <p>Official API reference: <a href="#" data-ext="https://docs.cocos2d-x.org/api-ref/cplusplus/v4x/">docs.cocos2d-x.org</a>.</p>` },
 
-    { id: 'snippets', title: 'Snippets & autocomplete', html: `
+    { id: 'snippets', icon: 'code', title: 'Snippets & autocomplete', html: `
       <p>In C++ files the editor suggests Cocos2d-x classes, methods and macros as you type. Type a snippet keyword then accept it
       from the suggestions, or use <b>Insert snippet</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd>):</p>
       <p>${Completions.snippetNames().map((n) => `<code>${n}</code>`).join(' ')}</p>` },
 
-    { id: 'troubleshooting', title: 'Troubleshooting', html: `
+    { id: 'troubleshooting', icon: 'bug_report', title: 'Troubleshooting', html: `
       <dl>
         <dt>"Build server offline"</dt><dd>Open Server for Cocos and press Start, or tap <i>Start server</i> in the sidebar. Disable battery optimisation for it.</dd>
         <dt>"App not installed" / "conflicts with an existing package"</dt><dd>A version signed with another key is installed. Uninstall it, then install again.</dd>
@@ -140,7 +149,7 @@ _eventDispatcher->addEventListenerWithSceneGraphPriority(keys, this);`)}
         <dt>The plugin cannot reach the server</dt><dd>Check the port is the same in the app and in the plugin settings (default 8787).</dd>
       </dl>` },
 
-    { id: 'faq', title: 'FAQ', html: `
+    { id: 'faq', icon: 'help', title: 'FAQ', html: `
       <dl>
         <dt>Does it need internet?</dt><dd>No. Compilation, packaging and signing happen on the phone.</dd>
         <dt>Which Cocos2d-x version?</dt><dd>Cocos2d-x 4.0 (C++14/17, OpenGL ES 2), the latest official release.</dd>
@@ -161,11 +170,12 @@ _eventDispatcher->addEventListenerWithSceneGraphPriority(keys, this);`)}
         this.page = page;
       }
       if (!page) return alertBox('Documentation', DOCS.map((d) => d.title).join('\n'));
-      const search = $('input', { className: 'ccx-doc-search', type: 'search', placeholder: 'Search the docs…' });
-      const nav = $('div', { className: 'ccx-doc-nav' }, DOCS.map((d) => $('button', { 'data-id': d.id, onclick: () => go(d.id) }, d.title)));
+      const search = $('input', { className: 'ccx-doc-search', type: 'search', placeholder: 'Search the docs' });
+      const searchWrap = $('div', { className: 'ccx-doc-searchbox' }, icon('search'), search);
+      const nav = $('div', { className: 'ccx-doc-nav' }, DOCS.map((d) => $('button', { 'data-id': d.id, onclick: () => go(d.id) }, icon(d.icon), d.title)));
       const content = $('div', { className: 'ccx-doc-content' }, DOCS.map((d) =>
-        $('section', { id: 'ccx-doc-' + d.id, 'data-id': d.id }, $('h2', {}, d.title), $('div', { html: d.html }))));
-      const wrap = $('div', { className: 'ccx-docs' }, search, nav, content,
+        $('section', { id: 'ccx-doc-' + d.id, 'data-id': d.id }, $('h2', {}, icon(d.icon), d.title), $('div', { html: d.html }))));
+      const wrap = $('div', { className: 'ccx-docs' }, searchWrap, nav, content,
         $('div', { className: 'ccx-doc-foot' }, `Cocos2d-x Studio ${VERSION} · Server for Cocos: `,
           $('a', { href: '#', 'data-ext': SERVER_RELEASES }, 'releases')));
       const go = (id) => { const s = content.querySelector('#ccx-doc-' + id); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
