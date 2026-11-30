@@ -2,7 +2,17 @@
 
 **Write, run and build Cocos2d-x C++ games on your phone — offline, with no SDK, no NDK, no PC, no Termux, no account.**
 
-[![Latest release](https://img.shields.io/github/v/release/kurodaki-dev/server-for-cocos?label=download)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/kurodaki-dev/server-for-cocos?label=release)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest)
+[![Download APK](https://img.shields.io/badge/download-Server%20for%20Cocos%20APK-1f6fd1?logo=android&logoColor=white)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/ServerForCocos.apk)
+[![Acode plugin](https://img.shields.io/badge/Acode%20plugin-Cocos2d--x%20Studio-1f6fd1)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/Cocos2dxStudio-Acode.zip)
+[![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen?logo=opensourceinitiative&logoColor=white)](https://github.com/kurodaki-dev/server-for-cocos)
+[![License](https://img.shields.io/github/license/kurodaki-dev/server-for-cocos)](LICENSE)
+
+### Install the app
+
+**[Download Server for Cocos (APK)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/ServerForCocos.apk)**
+· **[Download the Acode plugin (zip)](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/Cocos2dxStudio-Acode.zip)**
+· [All releases](https://github.com/kurodaki-dev/server-for-cocos/releases)
 
 | | |
 |---|---|
@@ -24,9 +34,10 @@ Acode + Cocos2d-x Studio ──HTTP 127.0.0.1:8787──► Server for Cocos
 
 ## Install
 
-1. Install `ServerForCocos-vX.apk` from the [latest release](https://github.com/kurodaki-dev/server-for-cocos/releases/latest)
-   and open it once: it unpacks its compiler (~1 minute, ~500 MB).
-2. In Acode: *Settings → Plugins → ⋮ → Install from file* → `Cocos2dxStudio-Acode-vX.zip`.
+1. Install [`ServerForCocos.apk`](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/ServerForCocos.apk)
+   (about 97 MB, wait for the download to finish before opening it) and open it once: it unpacks its compiler (~1 minute, ~500 MB).
+2. Download [`Cocos2dxStudio-Acode.zip`](https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/Cocos2dxStudio-Acode.zip),
+   then in Acode: *Settings → Plugins → Install from file* → the zip.
 3. Command palette → **Cocos2d-x: New project** → **Cocos2d-x: Build & install APK**.
 
 Requirements: 64-bit ARM phone (arm64-v8a), Android 7+.

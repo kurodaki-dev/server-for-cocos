@@ -7,7 +7,7 @@
       press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>, and your game is compiled, packaged into an APK and installed — on the phone itself,
       offline, without an Android SDK, NDK, PC or Termux.</p>
       <ol>
-        <li>Install <b>Server for Cocos</b> (free) — the companion app that contains the compiler. <a href="#" data-ext="${SERVER_RELEASES}">Download it</a>.</li>
+        <li>Install <b>Server for Cocos</b> (free) — the companion app that contains the compiler. <a href="#" data-ext="${SERVER_APK}">Download it</a>.</li>
         <li>Open it once. On first launch it unpacks its compiler (clang + Cocos2d-x engine, about a minute).</li>
         <li>In Acode: <b>Command palette → Cocos2d-x: New project</b> (or the Cocos2d-x icon in the sidebar).</li>
         <li>Press <b>Build &amp; Install APK</b>. Accept the Android install prompt. Your game opens.</li>

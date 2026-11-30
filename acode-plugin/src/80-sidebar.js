@@ -99,7 +99,7 @@
         online && tc.state === 'installing' ? $('div', { className: 'ccx-progress' }, $('div', { style: { width: Math.round((tc.progress || 0) * 100) + '%' } })) : null,
         online ? null : $('div', { className: 'ccx-row-btns' },
           this.btn('Start', 'power_settings_new', () => Commands.startServer()),
-          this.btn('Get the app', 'download', () => openExternal(SERVER_RELEASES)))));
+          this.btn('Get the app', 'download', () => openExternal(SERVER_APK)))));
     },
 
     renderProject() {

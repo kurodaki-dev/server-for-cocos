@@ -9,6 +9,7 @@
   const PLUGIN_ID = 'acode.cocos2dx.studio';
   const VERSION = '1.0.0';
   const SERVER_RELEASES = 'https://github.com/kurodaki-dev/server-for-cocos/releases/latest';
+  const SERVER_APK = 'https://github.com/kurodaki-dev/server-for-cocos/releases/latest/download/ServerForCocos.apk';
   const ICON_CLASS = 'cocos2dx-studio-icon';
 
   const DEFAULT_SETTINGS = {

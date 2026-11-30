@@ -52,6 +52,7 @@ jobs:
           npm i --no-save --silent jsdom@24
           node test/plugin.test.js
           cp dist/cocos2dx-studio.zip "../Cocos2dxStudio-Acode-v$VERSION.zip"
+          cp dist/cocos2dx-studio.zip ../Cocos2dxStudio-Acode.zip
 
       - name: Signing key
         env:
@@ -81,6 +82,7 @@ jobs:
           gradle :app:assembleRelease -PversionCode=${{ github.run_number }} -PversionName=$VERSION \
             --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
           cp app/build/outputs/apk/release/app-release.apk "ServerForCocos-v$VERSION.apk"
+          cp "ServerForCocos-v$VERSION.apk" ServerForCocos.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -101,6 +103,8 @@ jobs:
           files: |
             ServerForCocos-v${{ env.VERSION }}.apk
             Cocos2dxStudio-Acode-v${{ env.VERSION }}.zip
+            ServerForCocos.apk
+            Cocos2dxStudio-Acode.zip
 
       - name: Report failure
         if: failure()

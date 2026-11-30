@@ -82,7 +82,7 @@
         }
         throw new ServerError('Server for Cocos did not start. Open the app once and press Start.', 0, true);
       }
-      if (choice === 'download') openExternal(SERVER_RELEASES);
+      if (choice === 'download') openExternal(SERVER_APK);
       if (choice === 'help') Docs.open('setup');
       throw new ServerError('Server for Cocos is not running.', 0, true);
     },
