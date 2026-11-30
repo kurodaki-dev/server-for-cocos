@@ -1,0 +1,4 @@
+-keep class fi.iki.elonen.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**

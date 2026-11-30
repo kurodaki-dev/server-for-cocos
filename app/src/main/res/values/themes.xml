@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ServerForCocos" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF11131C</item>
+        <item name="android:navigationBarColor">#FF11131C</item>
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

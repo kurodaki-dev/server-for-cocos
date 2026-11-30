@@ -1,0 +1,99 @@
+# Managed by "Server for Cocos" - this file is rewritten on every build.
+name: Cocos2d-x Cloud Build
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cocos-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: startsWith(github.event.head_commit.message, 'build ')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "7.6.4"
+
+      - name: Install NDK r21e and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;21.4.7075529" "cmake;3.18.1" > /dev/null
+          sudo apt-get install -y -qq ccache > /dev/null
+
+      - name: Cache Cocos2d-x engine
+        uses: actions/cache@v4
+        with:
+          path: ~/cocos-engine
+          key: cocos-engine-4.0-metal-support-22-v2
+
+      - name: Cache compiled objects
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-v2-${{ github.sha }}
+          restore-keys: ccache-v2-
+
+      - name: Signing key
+        id: key
+        run: |
+          if [ ! -f signing/game.jks ]; then
+            mkdir -p signing
+            keytool -genkeypair -keystore signing/game.jks -alias game -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass sfc-game-key -keypass sfc-game-key -dname "CN=${GITHUB_REPOSITORY_OWNER}" > /dev/null 2>&1
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/signing/game.jks
+          KEYSTORE_PASSWORD: sfc-game-key
+          KEY_ALIAS: game
+          KEY_PASSWORD: sfc-game-key
+          CCACHE_DIR: /home/runner/.ccache
+          CCACHE_MAXSIZE: 2G
+          CCACHE_BASEDIR: /home/runner
+        run: bash .sfc/build.sh project out
+
+      - name: Keep signing key for future updates
+        if: always() && steps.key.outputs.generated == 'true'
+        run: |
+          git config user.name "server-for-cocos"
+          git config user.email "server-for-cocos@users.noreply.github.com"
+          git add signing/game.jks
+          git commit -m "chore: keep signing key [sfc]" && git push || echo "could not push signing key (will retry next build)"
+
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            out/*.apk
+            out/build-info.json
+          retention-days: 7
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            out/build.log
+            out/errors.txt
+          if-no-files-found: ignore
+          retention-days: 7
