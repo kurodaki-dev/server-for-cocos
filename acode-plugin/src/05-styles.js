@@ -14,7 +14,7 @@
 .ccx-line{display:flex;gap:6px;align-items:flex-start}.ccx-line .ccx-mi{width:14px;height:14px;margin-top:2px}.ccx-line>span{flex:1;min-width:0}
 .ccx-empty{display:flex;align-items:center;justify-content:center;gap:8px}
 .ccx-side-head{display:flex;align-items:center;gap:10px}
-.ccx-side-logo{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#16203a;color:#ff9a3c}
+.ccx-side-logo{width:38px;height:38px;border-radius:11px;object-fit:contain;flex:none}
 .ccx-side-logo .ccx-mi{width:24px;height:24px}
 .ccx-side-btn .ccx-mi{width:20px;height:20px;opacity:.9}
 .ccx-seg{display:flex;margin:2px 0 6px;border-radius:9px;overflow:hidden;border:1px solid rgba(127,127,127,.3)}

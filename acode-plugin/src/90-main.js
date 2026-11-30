@@ -29,7 +29,8 @@
     if (!document.getElementById(STYLE_ID)) {
       document.head.append($('style', { id: STYLE_ID, text: CSS }));
     }
-    Sidebar.install();
+    // the sidebar uses the plugin's icon.png, so replacing that file changes every icon
+    Sidebar.install((baseUrl.endsWith('/') ? baseUrl : baseUrl + '/') + 'icon.png');
     registerCommands();
     Completions.install();
     Panel.mount();

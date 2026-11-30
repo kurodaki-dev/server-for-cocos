@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7 fallback (Android 8+ uses mipmap-anydpi-v26). Same image: res/drawable-nodpi/app_icon.png -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="@color/ic_bg" /></shape></item>
+    <item android:drawable="@drawable/app_icon_inset" />
+</layer-list>

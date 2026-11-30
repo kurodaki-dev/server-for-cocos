@@ -2,8 +2,9 @@
   const Sidebar = {
     root: null, timer: null, project: null, recent: [],
 
-    install() {
-      try { acode.addIcon(ICON_CLASS, ICON_DATA_URL); } catch (_) {}
+    install(iconUrl) {
+      this.iconUrl = iconUrl || ICON_DATA_URL;
+      try { acode.addIcon(ICON_CLASS, this.iconUrl); } catch (_) {}
       const apps = req('sidebarApps');
       if (!apps) return;
       apps.add(ICON_CLASS, PLUGIN_ID, 'Cocos2d-x', (el) => { this.root = el; this.render(); }, false, () => this.refresh());
@@ -50,7 +51,7 @@
       const type = Settings.get('buildType');
       this.root.append(
         $('div', { className: 'ccx-side-head' },
-          $('div', { className: 'ccx-side-logo' }, icon('local_fire_department')),
+          $('img', { className: 'ccx-side-logo', src: this.iconUrl || ICON_DATA_URL, alt: '' }),
           $('div', {}, $('div', { className: 'ccx-side-title' }, 'Cocos2d-x Studio'), $('div', { className: 'ccx-side-sub' }, `v${VERSION} · Cocos2d-x 4.0`))),
         this.statusBox = $('div'),
         this.projectBox = $('div'),
