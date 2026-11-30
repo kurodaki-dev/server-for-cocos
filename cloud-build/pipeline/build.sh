@@ -177,7 +177,8 @@ ABI_GROOVY="$(printf "'%s'," ${ABIS//,/ } | sed 's/,$//')"
 EXTRA_CPP=""
 [ -n "$CXX_FLAGS_EXTRA" ] && EXTRA_CPP=" $CXX_FLAGS_EXTRA"
 LAUNCHER=""
-command -v ccache >/dev/null && LAUNCHER=', "-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"'
+[ -n "${SFC_EXPORT:-}" ] && LAUNCHER=', "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"'
+command -v ccache >/dev/null && [ -z "${SFC_EXPORT:-}" ] && LAUNCHER=', "-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache"'
 
 cat > "$AND/app/build.gradle" <<EOF
 apply plugin: 'com.android.application'
