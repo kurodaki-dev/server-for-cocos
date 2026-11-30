@@ -11,9 +11,10 @@ public class ApkTest {
         ApkAssembler.Options o = new ApkAssembler.Options();
         o.packageName = "com.serverforcocos.ondevice"; o.label = "On-device Test"; o.versionCode = 3; o.versionName = "1.2";
         o.orientation = "landscape"; o.nativeLib = so; o.assetsDir = assets;
+        out.getAbsoluteFile().getParentFile().mkdirs();
         File unsigned = new File(out.getPath() + ".unsigned");
         ApkAssembler.assemble(template, unsigned, o);
-        DevCert cert = DevCert.loadOrCreate(new File(out.getParentFile(), "keys"), "Server for Cocos");
+        DevCert cert = DevCert.loadOrCreate(new File(out.getAbsoluteFile().getParentFile(), "keys"), "Server for Cocos");
         ApkSigner.SignerConfig sc = new ApkSigner.SignerConfig.Builder("sfc", cert.key, Collections.singletonList(cert.cert)).build();
         new ApkSigner.Builder(Collections.singletonList(sc)).setInputApk(unsigned).setOutputApk(out).setMinSdkVersion(21)
             .setV1SigningEnabled(true).setV2SigningEnabled(true).setV3SigningEnabled(false).build().sign();
