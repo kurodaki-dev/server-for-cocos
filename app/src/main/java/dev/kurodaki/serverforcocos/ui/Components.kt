@@ -24,6 +24,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.kurodaki.serverforcocos.core.JobState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 fun SectionCard(title: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -83,12 +92,12 @@ fun LogLine(raw: String) {
     val level = m?.groupValues?.get(2) ?: if (raw.contains("error:")) "err" else "out"
     val text = m?.groupValues?.get(3) ?: raw
     val (icon, color) = when (level) {
-        "ok" -> androidx.compose.material.icons.Icons.Filled.CheckCircle to Ok
-        "err" -> androidx.compose.material.icons.Icons.Filled.Error to Bad
-        "warn" -> androidx.compose.material.icons.Icons.Filled.Warning to Gold
-        "step" -> androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowForward to Accent
-        "info" -> androidx.compose.material.icons.Icons.Filled.Info to Color(0xFF9AA0B8)
-        else -> null to Color(0xFFB8BED6)
+        "ok" -> Pair<ImageVector?, Color>(Icons.Filled.CheckCircle, Ok)
+        "err" -> Pair<ImageVector?, Color>(Icons.Filled.Error, Bad)
+        "warn" -> Pair<ImageVector?, Color>(Icons.Filled.Warning, Gold)
+        "step" -> Pair<ImageVector?, Color>(Icons.AutoMirrored.Filled.ArrowForward, Accent)
+        "info" -> Pair<ImageVector?, Color>(Icons.Filled.Info, Color(0xFF9AA0B8))
+        else -> Pair<ImageVector?, Color>(null, Color(0xFFB8BED6))
     }
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(vertical = 1.dp)) {
         if (time.isNotEmpty()) Text(time.trim('[', ']') + " ", style = Mono, color = Color(0xFF5E6480))
@@ -100,8 +109,8 @@ fun LogLine(raw: String) {
 }
 
 fun stateIcon(s: JobState): androidx.compose.ui.graphics.vector.ImageVector = when (s) {
-    JobState.SUCCESS -> androidx.compose.material.icons.Icons.Filled.CheckCircle
-    JobState.FAILED -> androidx.compose.material.icons.Icons.Filled.Error
-    JobState.CANCELLED -> androidx.compose.material.icons.Icons.Filled.Cancel
-    else -> androidx.compose.material.icons.Icons.Filled.Autorenew
+    JobState.SUCCESS -> Icons.Filled.CheckCircle
+    JobState.FAILED -> Icons.Filled.Error
+    JobState.CANCELLED -> Icons.Filled.Cancel
+    else -> Icons.Filled.Autorenew
 }

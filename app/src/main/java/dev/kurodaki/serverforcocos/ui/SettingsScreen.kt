@@ -33,6 +33,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.kurodaki.serverforcocos.MainActivity
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Storage
 import dev.kurodaki.serverforcocos.SfcApp
 import dev.kurodaki.serverforcocos.server.ServerService
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +55,7 @@ fun SettingsScreen(activity: MainActivity) {
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineSmall)
 
-        SectionCard("Server", androidx.compose.material.icons.Icons.Filled.Dns) {
+        SectionCard("Server", Icons.Filled.Dns) {
             OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text("Port (Acode plugin uses 8787)") },
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
             OutlinedButton(onClick = {
@@ -64,7 +67,7 @@ fun SettingsScreen(activity: MainActivity) {
             ToggleRow("Notify when an APK is ready", s.autoInstall) { v -> app.prefs.update { it.copy(autoInstall = v) } }
         }
 
-        SectionCard("Storage", androidx.compose.material.icons.Icons.Filled.Storage) {
+        SectionCard("Storage", Icons.Filled.Storage) {
             Text("Build cache makes rebuilds fast. Clearing it forces a full rebuild of every project.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
