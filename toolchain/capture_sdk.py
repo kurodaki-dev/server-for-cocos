@@ -43,8 +43,11 @@ def mapped(p: str) -> str:
             return ph + s[len(r):]
     # engine accessed through the cocos2d symlink
     r = str(work / "cocos2d")
-    if s.startswith(r + "/"):
+    if s == r or s.startswith(r + "/"):
         return "@COCOS@/engine" + s[len(r):]
+    r = str(ndk / "sources/android/cpufeatures")
+    if s == r or s.startswith(r + "/"):
+        return "@COCOS@/cpufeatures" + s[len(r):]
     problems.append(s)
     return s
 
@@ -172,6 +175,13 @@ for f in alib.iterdir():
 for api in ("21", "24"):
     shutil.copytree(alib / api, sr / "usr/lib/aarch64-linux-android" / api, symlinks=True)
 shutil.copytree(gccdir, out / "gcc")
+# libatomic lives elsewhere in r21
+for cand in sorted(llvm.rglob("libatomic.a")):
+    if "aarch64" in str(cand):
+        shutil.copy2(cand, out / "gcc/libatomic.a")
+        print("libatomic:", cand)
+        break
+shutil.copytree(ndk / "sources/android/cpufeatures", out / "cpufeatures")
 
 apk = next((work / "proj.android/app/build/outputs/apk").rglob("*.apk"))
 shutil.copy2(apk, out / "template.apk")

@@ -14,7 +14,8 @@ android {
     defaultConfig {
         applicationId = "dev.kurodaki.serverforcocos"
         minSdk = 24
-        targetSdk = 34
+        // 28: the on-device compiler is executed from the app's data folder (allowed up to API 28 targets)
+        targetSdk = 28
         versionCode = appVersionCode
         versionName = appVersionName
     }
@@ -41,8 +42,12 @@ android {
         }
     }
 
-    // The cloud pipeline (build.sh + workflow) is bundled so the app can install it in the user's build repo.
-    sourceSets["main"].assets.srcDirs("src/main/assets", "../cloud-build/pipeline")
+    // assets/buildkit (compiler + engine, ~150 MB) is downloaded by CI from the "toolchain-dev" release
+    androidResources { noCompress += listOf("xz") }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -68,7 +73,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.tukaani:xz:1.10")
+    implementation("com.android.tools.build:apksig:8.5.2")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

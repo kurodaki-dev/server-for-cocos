@@ -3,7 +3,7 @@ package dev.kurodaki.serverforcocos.core
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class JobState { QUEUED, UPLOADING, WAITING, BUILDING, DOWNLOADING, SUCCESS, FAILED, CANCELLED;
+enum class JobState { QUEUED, PREPARING, COMPILING, LINKING, PACKAGING, SUCCESS, FAILED, CANCELLED;
     val finished get() = this == SUCCESS || this == FAILED || this == CANCELLED
 }
 

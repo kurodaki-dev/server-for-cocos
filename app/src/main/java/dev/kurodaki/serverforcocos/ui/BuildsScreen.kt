@@ -115,9 +115,6 @@ private fun JobDetail(activity: MainActivity, job: BuildJob, version: Long) {
                 OutlinedButton(onClick = { ApkInstaller.launchApp(activity, job.packageName) }) { Text("Launch") }
             }
             if (!job.state.finished) OutlinedButton(onClick = { app.builder.cancel(job.id) }) { Text("Cancel") }
-            if (job.runUrl.isNotEmpty()) OutlinedButton(onClick = {
-                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(job.runUrl)))
-            }) { Text("Open on GitHub") }
             if (job.state.finished) OutlinedButton(onClick = { app.jobs.delete(job.id); activity.requestedJob.value = null }) { Text("Delete") }
         }
 

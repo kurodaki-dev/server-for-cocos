@@ -31,6 +31,7 @@ import dev.kurodaki.serverforcocos.MainActivity
 import dev.kurodaki.serverforcocos.SfcApp
 import dev.kurodaki.serverforcocos.core.ApkInstaller
 import dev.kurodaki.serverforcocos.server.ServerService
+import dev.kurodaki.serverforcocos.local.Kit
 
 @Composable
 fun HomeScreen(activity: MainActivity) {
@@ -47,7 +48,7 @@ fun HomeScreen(activity: MainActivity) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("Server for Cocos", style = MaterialTheme.typography.headlineSmall)
-        Text("Build Cocos2d-x C++ games from Acode — no SDK, no NDK, no setup on your phone.",
+        Text("Build Cocos2d-x C++ games from Acode, entirely on this phone.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         SectionCard("Local server") {
@@ -71,17 +72,23 @@ fun HomeScreen(activity: MainActivity) {
             }
         }
 
-        SectionCard("Cloud builder") {
+        SectionCard("On-device compiler") {
+            val kit by Kit.status.collectAsState()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val connected = settings.githubToken.isNotBlank() && settings.githubLogin.isNotBlank()
-                StatusDot(connected, if (connected) Ok else Gold)
-                Text(if (connected) "GitHub: ${settings.githubLogin}/${settings.buildRepo}" else "GitHub not connected")
+                StatusDot(kit.state == "ready", when (kit.state) { "ready" -> Ok; "installing", "missing" -> Gold; else -> Bad })
+                Text(when (kit.state) {
+                    "ready" -> "Ready · clang + Cocos2d-x 4.0 (arm64)"
+                    "installing" -> "${kit.stage} ${(kit.progress * 100).toInt()}%"
+                    "missing" -> "Not unpacked yet"
+                    "unsupported" -> "Unsupported phone"
+                    else -> "Setup failed"
+                })
             }
-            if (settings.githubLogin.isBlank()) {
-                Text("Connect a GitHub token once (free account). Builds run on GitHub Actions and the APK comes back here.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = { activity.requestedTab.value = 2 }) { Text("Connect GitHub") }
-            }
+            if (kit.state == "installing") LinearProgressIndicator(progress = { kit.progress }, modifier = Modifier.fillMaxWidth())
+            if (kit.error.isNotEmpty()) Text(kit.error, color = Bad)
+            if (kit.state == "missing" || kit.state == "error") Button(onClick = { app.installKit() }) { Text(if (kit.state == "error") "Retry" else "Unpack now") }
+            if (kit.state == "ready") Text("Everything compiles on this phone, offline. No account, no SDK, no Termux.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!ApkInstaller.canInstall(activity)) {
                 Text("Allow installing apps so your games can be installed in one tap.", color = Gold)
                 OutlinedButton(onClick = { activity.startActivity(ApkInstaller.permissionIntent(activity)) }) { Text("Allow installs") }
@@ -103,7 +110,7 @@ fun HomeScreen(activity: MainActivity) {
             }
         }
 
-        Text("v${BuildConfig.VERSION_NAME} · Cocos2d-x 4.0 · NDK r21e", color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Text("v${BuildConfig.VERSION_NAME} · Cocos2d-x 4.0 · on-device clang", color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelSmall)
     }
 }

@@ -13,24 +13,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 private val sections = listOf(
-    "How it works" to "Acode (with the Cocos2d-x plugin) talks to this app on 127.0.0.1. Console programs are compiled " +
-        "and run in an online sandbox. Cocos2d-x games are committed to a private GitHub repo and compiled by GitHub " +
-        "Actions with the official Cocos2d-x 4.0 engine and NDK r21e. The APK comes back here and installs in one tap.",
-    "First-time setup (2 minutes)" to "1. Settings > Create token on GitHub (scopes: repo, workflow).\n" +
-        "2. Paste the token and tap Connect.\n3. Allow \"Install unknown apps\" when asked.\n" +
-        "4. In Acode, install the Cocos2d-x plugin. Done: nothing else to install.",
-    "Build times" to "The first build downloads and compiles the whole engine (about 15-25 min). Next builds reuse the " +
-        "cache and usually take 3-6 minutes. You can leave Acode; you get a notification when the APK is ready.",
+    "How it works" to "Acode (with the Cocos2d-x Studio plugin) talks to this app on 127.0.0.1. This app contains a complete " +
+        "toolchain: clang/lld for ARM64, the Cocos2d-x 4.0 engine prebuilt for arm64-v8a, the NDK r21e sysroot and an APK " +
+        "packager + signer. Your game is compiled, packaged, signed and installed on this phone, offline.",
+    "First launch" to "The compiler and engine are unpacked once (about a minute, ~500 MB of storage). " +
+        "Then allow \"Install unknown apps\" for Server for Cocos so games install in one tap.",
+    "Build times" to "Only changed files are recompiled. A small game usually builds in a few seconds to a minute " +
+        "depending on your phone. The first build of a project compiles every file.",
     "Keep the server alive" to "The server runs as a foreground service (permanent notification). If your phone kills it, " +
-        "disable battery optimisation for Server for Cocos. The Acode plugin can also start it automatically.",
-    "Signing" to "Your games are signed with a key generated in your build repo (signing/game.jks). Keep it: Android only " +
-        "accepts updates signed with the same key.",
-    "Troubleshooting" to "• \"Workflow did not start\": your token is missing the workflow scope.\n" +
+        "disable battery optimisation for Server for Cocos. The Acode plugin also starts it automatically.",
+    "Signing" to "Games are signed with a key created on this phone. Android only accepts updates signed with the same key, " +
+        "so uninstall versions of your game built elsewhere before installing.",
+    "Troubleshooting" to "• Compiler setup failed: Settings > Reinstall compiler.\n" +
         "• \"App not installed\": uninstall the old version (different signing key).\n" +
         "• Build failed: open the build, errors are listed with file and line; Acode shows them too.\n" +
         "• Plugin says server offline: open this app once, or tap \"Start server\" in the plugin.",
-    "Privacy" to "Your token is stored only on this phone. The server listens on localhost only. Your code goes to your own " +
-        "private GitHub repository and, for quick runs, to Wandbox / Compiler Explorer.",
+    "Privacy" to "Nothing leaves your phone. The server listens on localhost only and needs no account.",
 )
 
 @Composable

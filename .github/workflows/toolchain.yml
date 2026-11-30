@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sdk:
@@ -83,8 +84,49 @@ jobs:
           if-no-files-found: ignore
           retention-days: 5
 
-  publish:
+  apk:
     needs: [sdk, termux]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/download-artifact@v4
+        with: { path: art, merge-multiple: true }
+      - name: Package + sign with the on-device code (JVM harness)
+        run: |
+          mkdir -p t && tar -xJf art/cocos-sdk.tar.xz -C t ./template.apk
+          curl -fsSL -o apksig.jar https://dl.google.com/android/maven2/com/android/tools/build/apksig/8.5.2/apksig-8.5.2.jar
+          javac -cp apksig.jar -d cls app/src/main/java/dev/kurodaki/serverforcocos/local/*.java toolchain/ApkTest.java
+          java -cp apksig.jar:cls ApkTest t/template.apk art/libMyGame.so cloud-build/sample-project/Resources out/OnDeviceTest.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify -v out/OnDeviceTest.apk
+          $BT/aapt2 dump badging out/OnDeviceTest.apk | head -20
+          unzip -l out/OnDeviceTest.apk | grep -E "lib/|assets/"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run the game on an emulator (ARM translation)
+        id: emu
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash toolchain/emulator_test.sh out/OnDeviceTest.apk com.serverforcocos.ondevice out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ondevice-apk
+          path: out/
+          retention-days: 5
+
+  publish:
+    needs: [sdk, termux, apk]
     if: always() && needs.sdk.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -108,4 +150,12 @@ jobs:
             art/termux-job.log
             art/libMyGame.so
             art/sdk/flags.json
+            art/OnDeviceTest.apk
+            art/emulator.txt
+            art/screen.png
           fail_on_unmatched_files: false
+      - name: Rebuild the app with the new kit
+        if: needs.termux.result == 'success' && needs.apk.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml -R ${{ github.repository }} --ref main

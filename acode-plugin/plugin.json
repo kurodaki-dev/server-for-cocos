@@ -1,0 +1,18 @@
+{
+  "id": "acode.cocos2dx.studio",
+  "name": "Cocos2d-x Studio",
+  "main": "main.js",
+  "version": "1.0.0",
+  "readme": "readme.md",
+  "icon": "icon.png",
+  "files": [],
+  "minVersionCode": 290,
+  "price": 0,
+  "license": "Apache-2.0",
+  "keywords": ["cocos2d-x", "cocos", "c++", "cpp", "game", "gamedev", "android", "apk", "build", "compiler"],
+  "changelogs": "changelogs.md",
+  "author": {
+    "name": "Kurodaki",
+    "github": "kurodaki-dev"
+  }
+}

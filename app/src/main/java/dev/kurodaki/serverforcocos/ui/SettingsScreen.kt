@@ -39,58 +39,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val TOKEN_URL =
-    "https://github.com/settings/tokens/new?scopes=repo,workflow&description=Server%20for%20Cocos"
-
 @Composable
 fun SettingsScreen(activity: MainActivity) {
     val app = SfcApp.instance
     val s by app.prefs.state.collectAsState()
     val scope = rememberCoroutineScope()
-    var token by remember { mutableStateOf(s.githubToken) }
-    var repo by remember { mutableStateOf(s.buildRepo) }
     var port by remember { mutableStateOf(s.port.toString()) }
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineSmall)
-
-        SectionCard("GitHub (cloud compiler)") {
-            Text("1. Create a classic token with the scopes repo and workflow.\n2. Paste it below and tap Connect.\n" +
-                "A private repo is created automatically; builds use your free GitHub Actions minutes.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TOKEN_URL))) }) {
-                Text("Create token on GitHub")
-            }
-            OutlinedTextField(token, { token = it }, label = { Text("Personal access token") }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(repo, { repo = it.filter { c -> c.isLetterOrDigit() || c in "-_." } },
-                label = { Text("Build repository name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(enabled = !busy && token.isNotBlank(), onClick = {
-                    busy = true; message = null
-                    scope.launch {
-                        val r = withContext(Dispatchers.IO) {
-                            runCatching {
-                                app.prefs.update { it.copy(buildRepo = repo) }
-                                app.builder.connect(token)
-                            }
-                        }
-                        busy = false
-                        message = r.fold({ "Connected as $it" }, { "Connection failed: ${it.message}" })
-                    }
-                }) { Text("Connect") }
-                if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                if (s.githubLogin.isNotBlank()) OutlinedButton(onClick = {
-                    app.prefs.update { it.copy(githubToken = "", githubLogin = "") }; token = ""; message = "Disconnected"
-                }) { Text("Disconnect") }
-            }
-            message?.let { Text(it, color = if (it.startsWith("Connected")) Ok else Bad) }
-        }
 
         SectionCard("Server") {
             OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5) }, label = { Text("Port (Acode plugin uses 8787)") },
@@ -104,15 +64,25 @@ fun SettingsScreen(activity: MainActivity) {
             ToggleRow("Notify when an APK is ready", s.autoInstall) { v -> app.prefs.update { it.copy(autoInstall = v) } }
         }
 
-        SectionCard("Run (console C++)") {
-            Text("Compiler used for quick runs (Wandbox). Compiler Explorer is used automatically as a fallback.",
+        SectionCard("Storage") {
+            Text("Build cache makes rebuilds fast. Clearing it forces a full rebuild of every project.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("gcc-head", "clang-head").forEach { c ->
-                    if (s.runCompiler == c) Button(onClick = {}) { Text(c) }
-                    else OutlinedButton(onClick = { app.prefs.update { it.copy(runCompiler = c) } }) { Text(c) }
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = {
+                    java.io.File(activity.filesDir, "projects").deleteRecursively()
+                    Toast.makeText(activity, "Build cache cleared", Toast.LENGTH_SHORT).show()
+                }) { Text("Clear build cache") }
+                OutlinedButton(onClick = {
+                    scope.launch(Dispatchers.IO) {
+                        java.io.File(activity.filesDir, "kit/.version").delete()
+                        dev.kurodaki.serverforcocos.local.Kit.init(activity); app.installKit()
+                    }
+                    Toast.makeText(activity, "Re-installing the compiler…", Toast.LENGTH_SHORT).show()
+                }) { Text("Reinstall compiler") }
             }
+            Text("Signing key: games are signed with a key stored only on this phone (Settings never shows it). " +
+                "Keep the app installed to update your games without uninstalling them.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

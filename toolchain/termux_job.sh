@@ -33,7 +33,7 @@ while read -r f; do
   [ -d "$f" ] && [ ! -L "$f" ] && continue
   rel="${f#$PREFIX/}"
   case "$rel" in
-    bin/clang*|bin/ld.lld|bin/lld|bin/ld64.lld|bin/llvm-strip|bin/llvm-objcopy|bin/llvm-ar) ;;
+    bin/clang|bin/clang++|bin/clang-[0-9]*|bin/clang++-[0-9]*|bin/ld.lld|bin/lld) ;;
     lib/clang/*) ;;
     lib/*.so|lib/*.so.*) ;;
     *) continue ;;

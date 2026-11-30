@@ -4,7 +4,7 @@ name: Build & Release APK
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "cloud-build/sample-project/**"]
+    paths-ignore: ["**.md", "docs/**", "cloud-build/**", "toolchain/**", ".github/workflows/toolchain.yml", ".github/workflows/cloud-build-selftest.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Download on-device build kit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app/src/main/assets/buildkit
+          cd app/src/main/assets/buildkit
+          gh release download toolchain-dev -R ${{ github.repository }} \
+            -p toolchain-aarch64.tar.xz -p cocos-sdk.tar.xz -p results.json --clobber
+          python3 -c "import json,sys; r=json.load(open('results.json')); sys.exit(0 if r.get('link') and r.get('console') else 'build kit did not pass its on-device test')"
+          sha256sum toolchain-aarch64.tar.xz cocos-sdk.tar.xz | sha256sum | cut -c1-16 > kit-version.txt
+          ls -la; cat kit-version.txt
+
+      - name: Build Acode plugin
+        run: |
+          cd acode-plugin
+          PLUGIN_VERSION=$VERSION node build.js
+          npm i --no-save --silent jsdom@24
+          node test/plugin.test.js
+          cp dist/cocos2dx-studio.zip "../Cocos2dxStudio-Acode-v$VERSION.zip"
 
       - name: Signing key
         env:
@@ -73,10 +93,14 @@ jobs:
           body: |
             **Server for Cocos** – the build server for the Acode Cocos2d-x plugin.
 
-            1. Download `ServerForCocos-v${{ env.VERSION }}.apk` below and install it.
-            2. Open it → Settings → connect GitHub (token with `repo` + `workflow`).
-            3. In Acode, use the Cocos2d-x plugin: Run, Build & Install.
-          files: ServerForCocos-v${{ env.VERSION }}.apk
+            **Cocos2d-x Studio for Acode** + **Server for Cocos**: build Cocos2d-x C++ games entirely on your phone (ARM64), offline.
+
+            1. Install `ServerForCocos-v${{ env.VERSION }}.apk` and open it once (it unpacks its compiler).
+            2. In Acode: Settings → Plugins → install from file → `Cocos2dxStudio-Acode-v${{ env.VERSION }}.zip`.
+            3. Command palette → **Cocos2d-x: New project**, then **Build & install APK**.
+          files: |
+            ServerForCocos-v${{ env.VERSION }}.apk
+            Cocos2dxStudio-Acode-v${{ env.VERSION }}.zip
 
       - name: Report failure
         if: failure()

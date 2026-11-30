@@ -2,9 +2,9 @@ package dev.kurodaki.serverforcocos.server
 
 import dev.kurodaki.serverforcocos.BuildConfig
 import dev.kurodaki.serverforcocos.SfcApp
-import dev.kurodaki.serverforcocos.cloud.CodeRunner
-import dev.kurodaki.serverforcocos.cloud.ProjectFile
-import dev.kurodaki.serverforcocos.cloud.SourceFile
+import dev.kurodaki.serverforcocos.local.Kit
+import dev.kurodaki.serverforcocos.local.ProjectFile
+import dev.kurodaki.serverforcocos.local.SourceFile
 import fi.iki.elonen.NanoHTTPD
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,13 +15,13 @@ import java.io.FileInputStream
  * Local REST API used by the Acode plugin. Bound to 127.0.0.1 only: nothing is exposed to the network.
  *
  *  GET  /api/status                 server + GitHub status
- *  POST /api/run                    compile & run console C++ {files:[{name,code}], stdin, std}
- *  POST /api/build                  start a Cocos2d-x cloud build {cocos:{...}, files:[{path,data}]}
+ *  POST /api/run                    compile & run console C++ on the phone {files:[{name,code}], stdin, std}
+ *  POST /api/build                  build a Cocos2d-x APK on the phone {cocos:{...}, files:[{path,data}]}
  *  GET  /api/jobs                   build history
  *  GET  /api/jobs/{id}?since=N      job detail + new log lines
  *  POST /api/jobs/{id}/cancel       cancel a build
  *  GET  /api/jobs/{id}/apk          download the APK
- *  POST /api/github/connect         {token} - connect GitHub from the plugin
+ *  POST /api/toolchain/install       unpack the on-device compiler (done automatically on first launch)
  */
 class HttpServer(port: Int) : NanoHTTPD("127.0.0.1", port) {
     private val app get() = SfcApp.instance
@@ -48,33 +48,28 @@ class HttpServer(port: Int) : NanoHTTPD("127.0.0.1", port) {
             path == "/api/run" && s.method == Method.POST -> runCode(body(s))
             path == "/api/build" && s.method == Method.POST -> startBuild(body(s))
             path == "/api/jobs" -> ok(JSONObject().put("jobs", JSONArray(app.jobs.all().map { it.toJson() })))
-            path == "/api/github/connect" && s.method == Method.POST -> {
-                val login = app.builder.connect(body(s).getString("token"))
-                ok(JSONObject().put("login", login))
+            path == "/api/toolchain/install" && s.method == Method.POST -> {
+                app.installKit()
+                ok(JSONObject().put("toolchain", Kit.status.value.toJson()))
             }
             parts.size >= 3 && parts[0] == "api" && parts[1] == "jobs" -> jobRoute(s, parts[2], parts.getOrNull(3))
             else -> err(Response.Status.NOT_FOUND, "Unknown endpoint ${s.uri}")
         }
     }
 
-    private fun status(): JSONObject {
-        val p = app.prefs.value
-        return JSONObject()
-            .put("ok", true).put("app", "Server for Cocos").put("version", BuildConfig.VERSION_NAME)
-            .put("api", 1)
-            .put("github", JSONObject().put("connected", p.githubToken.isNotBlank() && p.githubLogin.isNotBlank())
-                .put("login", p.githubLogin).put("repo", p.buildRepo))
-            .put("activeJob", app.jobs.active()?.toJson())
-            .put("engine", "cocos2d-x 4.0").put("ndk", "r21e")
-    }
+    private fun status(): JSONObject = JSONObject()
+        .put("ok", true).put("app", "Server for Cocos").put("version", BuildConfig.VERSION_NAME)
+        .put("api", 2)
+        .put("toolchain", Kit.status.value.toJson())
+        .put("activeJob", app.jobs.active()?.toJson())
+        .put("engine", "cocos2d-x 4.0").put("abi", "arm64-v8a")
 
     private fun runCode(b: JSONObject): Response {
         val arr = b.optJSONArray("files") ?: JSONArray().put(JSONObject().put("name", "main.cpp").put("code", b.getString("code")))
         val files = (0 until arr.length()).map { arr.getJSONObject(it).let { f -> SourceFile(f.getString("name"), f.getString("code")) } }
         require(files.isNotEmpty()) { "No source file" }
-        require(files.sumOf { it.code.length } < 400_000) { "Source too large for the online runner" }
-        val r = CodeRunner.run(files, b.optString("stdin"), b.optString("std", "c++17"), app.prefs.value.runCompiler)
-        return ok(r.toJson())
+        require(files.sumOf { it.code.length } < 400_000) { "Source too large" }
+        return ok(app.runner.run(files, b.optString("stdin"), b.optString("std", "c++17")))
     }
 
     private fun startBuild(b: JSONObject): Response {

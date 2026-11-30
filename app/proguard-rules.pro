@@ -2,3 +2,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+-keep class com.android.apksig.** { *; }
+-dontwarn com.android.apksig.**
+-keep class org.tukaani.xz.** { *; }

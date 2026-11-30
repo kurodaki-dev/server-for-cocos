@@ -5,3 +5,6 @@ local.properties
 .idea/
 signing/*.jks
 captures/
+app/src/main/assets/buildkit/
+acode-plugin/dist/
+acode-plugin/node_modules/
