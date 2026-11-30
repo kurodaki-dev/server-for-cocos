@@ -88,6 +88,7 @@ cmds = subprocess.run([str(next(Path(os.environ["ANDROID_HOME"]).glob("cmake/3.1
 link = next(c for c in reversed(cmds) if "libMyGame.so" in c and " -shared" in c)
 seg = next(x for x in link.split("&&") if "libMyGame.so" in x)
 largs = shlex.split(seg.strip())[1:]
+print("raw link:", seg.strip())
 libdir = out / "lib"
 libdir.mkdir(exist_ok=True)
 link_flags, skip, objects_added, copied = [], False, False, {}
@@ -105,6 +106,12 @@ for i, a in enumerate(largs):
         link_flags.append("--sysroot=@SYSROOT@")
         continue
     if a.startswith("-Wl,-soname"):
+        link_flags.append(a)
+        continue
+    if a.startswith("-L"):
+        link_flags.append("-L" + mapped(a[2:]))
+        continue
+    if a.startswith("-"):
         link_flags.append(a)
         continue
     if a.endswith(".o"):
